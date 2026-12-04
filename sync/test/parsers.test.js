@@ -380,3 +380,15 @@ test('a zero in dollars is a card check too', () => {
   const res = parseEmail(bacOct2('APPLE.COM/BILL', 'CUPERTINO, Estados Unidos', '111111', '222222', 'USD 0.00'));
   assert.equal(res.reason, 'zero-amount');
 });
+
+test('BAC dates with Spanish months — "Dic 1, 2026" — parse', () => {
+  for (const [mon, n] of [['Dic', '12'], ['Ene', '01'], ['Abr', '04'], ['Ago', '08'], ['Dec', '12']]) {
+    const { ok, record: r } = parseEmail({
+      ...bacOct2('DLC*UBER EATS', 'San Jose, Costa Rica', '588627', '23701799', 'CRC 14,218.00'),
+      body: bacOct2('DLC*UBER EATS', 'San Jose, Costa Rica', '588627', '23701799', 'CRC 14,218.00').body
+        .replace('Oct 2, 2026, 09:04', `${mon} 1, 2026, 10:36`),
+    });
+    assert.equal(ok, true, mon);
+    assert.equal(r.postedAt, `2026-${n}-01T10:36:00-06:00`, mon);
+  }
+});

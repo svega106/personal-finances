@@ -27,6 +27,12 @@ const MONTHS_ES = {
   jul: 7, ago: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12,
 };
 
+/** A month abbreviation in either language: the two never disagree. */
+function monthOf(abbr) {
+  const k = String(abbr).toLowerCase();
+  return MONTHS_EN[k] ?? MONTHS_ES[k] ?? null;
+}
+
 /** Senders we accept, and which parser handles each. */
 export const SENDERS = {
   'notificacionbac@baccredomatic.cr': 'bac',
@@ -113,7 +119,9 @@ function dateEn(text, issuer) {
     /([A-Za-z]{3})[a-z]*\s+(\d{1,2}),?\s*(\d{4})\s*[,\-]?\s*(\d{1,2}):(\d{2})/,
   );
   if (!m) throw new ParseError(`Unreadable date: ${text}`, issuer);
-  const mon = MONTHS_EN[m[1].toLowerCase()];
+  // BAC writes this layout with Spanish months too — "Dic 1, 2026" — and
+  // only Jan, Apr, Aug and Dec differ, so it went unnoticed until December.
+  const mon = monthOf(m[1]);
   if (!mon) throw new ParseError(`Unknown month: ${m[1]}`, issuer);
   return iso(m[3], mon, m[2], m[4], m[5]);
 }
@@ -122,7 +130,7 @@ function dateEn(text, issuer) {
 function dateEs(text, issuer) {
   const m = text.match(/(\d{1,2})\s+([A-Za-zÁÉÍÓÚáéíóú]{3})[a-z.]*\s+(\d{4})\s*\/?\s*(\d{1,2}):(\d{2})/);
   if (!m) throw new ParseError(`Unreadable date: ${text}`, issuer);
-  const mon = MONTHS_ES[m[2].toLowerCase()];
+  const mon = monthOf(m[2]);
   if (!mon) throw new ParseError(`Unknown month: ${m[2]}`, issuer);
   return iso(m[3], mon, m[1], m[4], m[5]);
 }
